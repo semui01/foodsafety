@@ -19,6 +19,7 @@ A 1:30 narrated explainer short built on this repository's data. It starts from 
 | `audio/full_mix.m4a` | narration, music and sound effects |
 | `audio/music_and_sfx_only.m4a` | the same score without narration, for re-voicing |
 | `storyboard.md` | scene-by-scene storyboard with beat times and image prompts, plus fact-check notes and sources |
+| `posts.md` | title, caption with sources, and hashtags for posting |
 | `source/script.txt` | narration script (`*word*` = caption highlight, `shown \|\| spoken` = respelling) |
 | `source/film/` | the canvas film: `scenes.js` (this film), `timeline.js` (word timings), the engine and character rig, and fonts with their licenses |
 
