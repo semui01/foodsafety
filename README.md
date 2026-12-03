@@ -15,6 +15,10 @@ and the [食中毒統計調査](https://www.e-stat.go.jp/stat-search/files?touke
 * **Share and download**: a link to each figure or view, charts as PNG, data as CSV.
 * **Install and offline**: installable as an app (PWA); works without a connection after the first visit.
 
+## Video
+
+**[No Safe Season](no-safe-season/)** is a 1:30 explainer short (9:16 and 16:9) built on these data. It explains why "food poisoning is a summer problem" misses most of the picture, and why every season has its own trap.
+
 ## Key findings
 
 | | 2024 | 2025 |
