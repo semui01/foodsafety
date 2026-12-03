@@ -89,7 +89,9 @@ export function numbers(d, lang) {
   const incM = monthly('incidents'), patM = monthly('patients');
   const mName = (i) => (lang === 'ja' ? `${i + 1}月` : new Date(2000, i, 1).toLocaleDateString('en-GB', { month: 'long' }));
   const lo = incM.indexOf(d3.min(incM)), hi = incM.indexOf(d3.max(incM)), phi = patM.indexOf(d3.max(patM));
+  const oct1721 = d3.sum(d.months.filter((r) => r.cause === 'total' && r.month === 10 && r.year >= 2017 && r.year <= 2021), (r) => r.incidents) / 5;
   return {
+    oct1721: [oct1721, 'int'], nor19: [C(2019, 'norovirus'), 'int'], nor21: [C(2021, 'norovirus'), 'int'],
     inc_low: [incM[lo], 'int'], inc_low_m: [mName(lo), 'str'], inc_high: [incM[hi], 'int'], inc_high_m: [mName(hi), 'str'],
     pat_high: [patM[phi], 'int'], pat_high_m: [mName(phi), 'str'],
     pat_winter: [pct(patM[11] + patM[0] + patM[1] + patM[2], d3.sum(patM)), 'pct0'],

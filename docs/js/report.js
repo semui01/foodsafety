@@ -19,7 +19,7 @@ export function renderReport(root, d, lang) {
   const fill = (s) => tpl(s, nums, lang);
   const intF = (v) => fmt('int', v, lang);
   const yearT = (y) => fmt('year', y, lang);
-  const state = { 1: 'patients', 2: 'incidents', 4: 'avg', '4m': 'incidents', 9: 'patients' };
+  const state = { 1: 'patients', 2: 'incidents', '4m': 'incidents', f4: 2016, t4: 2025, 9: 'patients' };
   const legendItem = (k, extra = '') => `<li><i class="sw${extra}" style="--sw:${color(k)}"></i><span>${esc(L[k])}</span></li>`;
 
   const kpi = (id, cfg, value, deltaKey, good = 'down') => {
@@ -33,21 +33,25 @@ export function renderReport(root, d, lang) {
   };
 
   const toggle = (key, modes) => `<div class="toggle" role="group" data-fig="${key}">${modes.map((m, i) => `<button type="button" data-mode="${m[0]}" aria-pressed="${m[0] === state[key] || (!state[key] && i === 0)}">${esc(m[1])}</button>`).join('')}</div>`;
-  const tools = (n, modes, modes2) => `<div class="tools">
-      ${modes2 ? toggle(`${n}m`, modes2) : ''}${modes ? toggle(n, modes) : ''}
+  const yearOpts = (sel) => d3.range(1996, 2026).map((y) => `<option value="${y}"${y === sel ? ' selected' : ''}>${y}</option>`).join('');
+  const period = (n) => `<div class="period" data-fig="${n}"><span>${esc(t.s4.period)}</span>
+      <select class="select small" data-p="f4" aria-label="${esc(t.s4.from)}">${yearOpts(state.f4)}</select><span>–</span>
+      <select class="select small" data-p="t4" aria-label="${esc(t.s4.to)}">${yearOpts(state.t4)}</select></div>`;
+  const tools = (n, modes, modes2, withPeriod) => `<div class="tools">
+      ${modes2 ? toggle(`${n}m`, modes2) : ''}${withPeriod ? period(n) : ''}${modes ? toggle(n, modes) : ''}
       <div class="actions">
         <button type="button" class="act" data-act="link" data-fig="${n}" title="${esc(t.copyLink)}" aria-label="${esc(t.copyLink)}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"/></svg></button>
         ${n === 8 ? '' : `<button type="button" class="act" data-act="png" data-fig="${n}" title="${esc(t.pngTitle)}">${t.png}</button>`}
         <button type="button" class="act" data-act="csv" data-fig="${n}" title="${esc(t.csvTitle)}">${t.csv}</button>
       </div></div>`;
 
-  const section = (n, s, { legend = '', modes = null, modes2 = null, body }) => `
+  const section = (n, s, { legend = '', modes = null, modes2 = null, withPeriod = false, body }) => `
     <section class="sec" id="fig-${n}" aria-labelledby="fig-${n}-h">
       <p class="fig">${esc(t.figure)}${lang === 'ja' ? '' : ' '}${n}</p>
       <h2 class="h2" id="fig-${n}-h">${esc(s.h)}</h2>
       <div class="text">${s.p.map((p) => `<p>${fill(p)}</p>`).join('')}</div>
       <div class="card">
-        <div class="card-top"><p class="card-title">${esc(s.card)}</p>${tools(n, modes, modes2)}</div>
+        <div class="card-top"><p class="card-title">${esc(s.card)}</p>${tools(n, modes, modes2, withPeriod)}</div>
         ${legend}
         <div class="chart-area" data-area="${n}">${body}</div>
         ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
@@ -79,7 +83,7 @@ export function renderReport(root, d, lang) {
     ${section(1, t.s1, { modes: [['patients', t.s1.modes[0]], ['incidents', t.s1.modes[1]], ['deaths', t.s1.modes[2]]], body: '<div class="chart" data-chart="1"></div>' })}
     ${section(2, t.s2, { modes: [['incidents', t.s2.modes[0]], ['patients', t.s2.modes[1]]], legend: `<ul class="legend">${TREND.map((k) => legendItem(k)).join('')}</ul>`, body: '<div class="chart" data-chart="2"></div>' })}
     ${section(3, t.s3, { legend: `<ul class="legend"><li><i class="dot dot-from"></i>${esc(t.s3.legend[0])}</li><li><i class="dot dot-fill"></i>${esc(t.s3.legend[1])}</li></ul>`, body: '<div class="chart" data-chart="3"></div>' })}
-    ${section(4, t.s4, { modes: [['avg', t.s4.modes[0]], ['2025', t.s4.modes[1]]], modes2: [['incidents', L.incidents], ['patients', L.patients]], body: '<div class="chart" data-chart="4"></div>' })}
+    ${section(4, t.s4, { modes2: [['incidents', L.incidents], ['patients', L.patients]], withPeriod: true, body: '<div class="chart" data-chart="4"></div>' })}
     ${section(5, t.s5, { body: '<div class="chart" data-chart="5"></div>' })}
     ${section(6, t.s6, { body: '<div class="chart" data-chart="6"></div>' })}
     ${section(7, t.s7, { legend: `<ul class="legend">${DEATH_KEYS.map((k) => legendItem(k)).join('')}</ul>`, body: '<div class="chart" data-chart="7"></div>' })}
@@ -104,8 +108,8 @@ export function renderReport(root, d, lang) {
   // "All causes" first, shaded on its own scale, then the main causes on a shared scale
   const seasonRows = () => ['total', ...SEASON].map((k) => {
     const m = state['4m'];
-    const rows = d.months.filter((r) => r.cause === k && (state[4] === 'avg' ? r.year >= 2016 && r.year <= 2025 : r.year === 2025));
-    const n = state[4] === 'avg' ? 10 : 1;
+    const rows = d.months.filter((r) => r.cause === k && r.year >= state.f4 && r.year <= state.t4);
+    const n = state.t4 - state.f4 + 1;
     const values = d3.range(1, 13).map((mo) => d3.sum(rows.filter((r) => r.month === mo), (r) => r[m]) / n);
     return k === 'total'
       ? { key: k, label: t.s4.allCauses, color: 'var(--accent)', ownScale: true, divider: true, values }
@@ -147,14 +151,18 @@ export function renderReport(root, d, lang) {
     4: {
       draw(el) {
         const rows = seasonRows();
-        const avg = state[4] === 'avg';
+        const avg = state.t4 > state.f4;
+        const title = el.closest('.card').querySelector('.card-title');
+        title.textContent = lang === 'ja'
+          ? `${t.s4.card}（${avg ? `${state.f4}〜${state.t4}年平均` : `${state.f4}年`}）`
+          : `${t.s4.card}, ${avg ? `${state.f4}–${state.t4} ${t.s4.avgWord}` : state.f4}`;
         const cf = (v) => (!v ? '' : v >= 10 ? intF(v) : avg ? v.toFixed(1) : intF(v));
         heatmap(el, { rows, cols: d3.range(1, 13), colFmt: (m) => MONTHS[lang][m - 1], cellFmt: cf,
           shortCol: (m) => (lang === 'ja' ? String(m) : MONTHS.en[m - 1][0]),
           tipFmt: (v) => (avg && v < 100 ? v.toFixed(1) : intF(v)), valueLabel: L[state['4m']], aria: t.s4.card });
       },
-      csv: () => C(seasonRows().flatMap((r) => r.values.map((v, i) => ({ cause: r.key, month: i + 1, [state['4m']]: state[4] === 'avg' ? v.toFixed(1) : v }))),
-        ['cause', 'month', state['4m']]),
+      csv: () => C(seasonRows().flatMap((r) => r.values.map((v, i) => ({ cause: r.key, month: i + 1, [state['4m']]: state.t4 > state.f4 ? v.toFixed(1) : v, period: `${state.f4}-${state.t4}` }))),
+        ['period', 'cause', 'month', state['4m']]),
       legend: () => [],
     },
     5: {
@@ -218,6 +226,15 @@ export function renderReport(root, d, lang) {
     g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     state[g.dataset.fig] = b.dataset.mode;
     drawFig(parseInt(g.dataset.fig, 10));  // '4m' (measure toggle) redraws figure 4
+  }));
+
+  root.querySelectorAll('.period select').forEach((sel) => sel.addEventListener('change', () => {
+    state[sel.dataset.p] = +sel.value;
+    if (state.f4 > state.t4) {
+      if (sel.dataset.p === 'f4') state.t4 = state.f4; else state.f4 = state.t4;
+      root.querySelectorAll('.period select').forEach((x) => { x.value = state[x.dataset.p]; });
+    }
+    drawFig(4);
   }));
 
   root.querySelectorAll('.act').forEach((b) => b.addEventListener('click', async () => {

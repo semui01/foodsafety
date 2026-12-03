@@ -371,3 +371,5 @@ i.dot-fill { background: var(--fg); }
 .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; align-self: end; padding-bottom: 8px; }
 .check input { width: 16px; height: 16px; accent-color: var(--accent); }
 .rowlabel.strong { font-weight: 650; }
+.period { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-cap); color: var(--muted); }
+.select.small { width: auto; padding: 4px 6px; font-size: 13px; }
