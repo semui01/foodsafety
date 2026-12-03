@@ -370,3 +370,4 @@ i.dot-fill { background: var(--fg); }
 .table.outbreaks th { white-space: nowrap; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; align-self: end; padding-bottom: 8px; }
 .check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.rowlabel.strong { font-weight: 650; }

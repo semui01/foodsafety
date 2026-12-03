@@ -1,5 +1,5 @@
 // Offline support: precache the app shell and data; serve from cache, refresh pages from the network.
-const VERSION = "35432511abb5";
+const VERSION = "6a62d31a26f4";
 const CACHE = `fs-${VERSION}`;
 const ASSETS = [
   "./",

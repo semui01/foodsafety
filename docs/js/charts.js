@@ -293,40 +293,53 @@ export function hbars(el, o) {
 }
 
 // ───────────────────────────── heatmap: rows x columns (months)
+// A row with ownScale is shaded against its own maximum (e.g. an "all causes" total); divider adds a gap below it.
 export function heatmap(el, o) {
   el.replaceChildren();
   const W = Math.max(300, el.clientWidth || 600);
-  const labW = Math.min(measure(el, o.rows.map((r) => r.label), 'rowlabel') + 14, W * 0.3);
+  const labW = Math.min(measure(el, o.rows.map((r) => r.label), 'rowlabel') + 14, W * (W < 560 ? 0.34 : 0.3));
   const cellW = (W - labW) / o.cols.length;
   const cellH = Math.max(26, Math.min(38, cellW * 0.8));
-  const headH = 20;
-  const H = headH + cellH * o.rows.length + 2;
+  const headH = 20, gap = 10;
+  const colText = (c) => (o.shortCol && measure(el, [o.colFmt(c)], 'colhead') > cellW - 4 ? o.shortCol(c) : o.colFmt(c));
+  const tops = [];
+  let yy = headH;
+  o.rows.forEach((r) => { tops.push(yy); yy += cellH + (r.divider ? gap : 0); });
+  const H = yy + 2;
   const svg = frame(el, W, H, o.aria);
   const tip = tooltip(el);
+  const max = d3.max(o.rows.filter((r) => !r.ownScale), (r) => d3.max(r.values)) || 1;
   o.cols.forEach((c, j) => svg.append('text').attr('class', 'colhead').attr('x', labW + j * cellW + cellW / 2).attr('y', 13)
-    .attr('text-anchor', 'middle').text(o.colFmt(c)));
+    .attr('text-anchor', 'middle').text(colText(c)));
   o.rows.forEach((r, i) => {
-    const yy = headH + i * cellH;
-    const max = o.rowMax ? d3.max(r.values) || 1 : o.max;
-    svg.append('text').attr('class', 'rowlabel').attr('x', labW - 10).attr('y', yy + cellH / 2).attr('dy', '0.32em')
-      .attr('text-anchor', 'end').text(r.label);
+    const top = tops[i];
+    const m = r.ownScale ? d3.max(r.values) || 1 : max;
+    let label = r.label;
+    if (measure(el, [label], 'rowlabel') > labW - 12) label = r.short || label;
+    while (label.length > 3 && measure(el, [label], 'rowlabel') > labW - 12) label = label.slice(0, -2) + '…';
+    svg.append('text').attr('class', r.ownScale ? 'rowlabel strong' : 'rowlabel').attr('x', labW - 10).attr('y', top + cellH / 2)
+      .attr('dy', '0.32em').attr('text-anchor', 'end').text(label);
     r.values.forEach((v, j) => {
-      const t = max ? v / max : 0;
-      svg.append('rect').attr('x', labW + j * cellW + 1).attr('y', yy + 1).attr('width', cellW - 2).attr('height', cellH - 2).attr('rx', 3)
+      const t = v / m;
+      svg.append('rect').attr('x', labW + j * cellW + 1).attr('y', top + 1).attr('width', cellW - 2).attr('height', cellH - 2).attr('rx', 3)
         .style('fill', r.color || 'var(--accent)').style('fill-opacity', v > 0 ? 0.08 + 0.92 * t : 0.03);
       if (cellW > 26) {
-        svg.append('text').attr('class', t > 0.55 ? 'cell strong' : 'cell').attr('x', labW + j * cellW + cellW / 2).attr('y', yy + cellH / 2)
+        svg.append('text').attr('class', t > 0.55 ? 'cell strong' : 'cell').attr('x', labW + j * cellW + cellW / 2).attr('y', top + cellH / 2)
           .attr('dy', '0.32em').attr('text-anchor', 'middle').text(o.cellFmt(v));
       }
     });
+    if (r.divider) {
+      svg.append('line').attr('class', 'axis-line').attr('x1', 0).attr('x2', W).attr('y1', top + cellH + gap / 2).attr('y2', top + cellH + gap / 2);
+    }
   });
   svg.append('rect').attr('x', labW).attr('y', headH).attr('width', W - labW).attr('height', H - headH).attr('fill', 'transparent')
     .on('pointermove pointerdown', (ev) => {
       const [px, py] = d3.pointer(ev);
-      const i = Math.floor((py - headH) / cellH), j = Math.floor((px - labW) / cellW);
+      const i = tops.findIndex((t, k) => py >= t && py < t + cellH + (o.rows[k].divider ? gap : 0));
+      const j = Math.floor((px - labW) / cellW);
       const r = o.rows[i];
       if (!r || j < 0 || j >= o.cols.length) return;
-      tip.show(px, headH + i * cellH + cellH / 2, `${r.label} · ${o.colFmt(o.cols[j], true)}`, [{ color: r.color, label: o.valueLabel, value: o.tipFmt(r.values[j]) }]);
+      tip.show(px, tops[i] + cellH / 2, `${r.label} · ${o.colFmt(o.cols[j], true)}`, [{ color: r.color, label: o.valueLabel, value: o.tipFmt(r.values[j]) }]);
     })
     .on('pointerleave', () => tip.hide());
   return svg.node();

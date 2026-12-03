@@ -85,7 +85,14 @@ export function numbers(d, lang) {
   const asof = new Date(`${d.meta.preliminary_reported_by}T00:00:00`);
   const asofText = lang === 'ja' ? `${asof.getFullYear()}年${asof.getMonth() + 1}月${asof.getDate()}日`
     : asof.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const monthly = (m) => d3.range(1, 13).map((mo) => d3.sum(d.months.filter((r) => r.cause === 'total' && r.month === mo && r.year >= 2016 && r.year <= 2025), (r) => r[m]) / 10);
+  const incM = monthly('incidents'), patM = monthly('patients');
+  const mName = (i) => (lang === 'ja' ? `${i + 1}月` : new Date(2000, i, 1).toLocaleDateString('en-GB', { month: 'long' }));
+  const lo = incM.indexOf(d3.min(incM)), hi = incM.indexOf(d3.max(incM)), phi = patM.indexOf(d3.max(patM));
   return {
+    inc_low: [incM[lo], 'int'], inc_low_m: [mName(lo), 'str'], inc_high: [incM[hi], 'int'], inc_high_m: [mName(hi), 'str'],
+    pat_high: [patM[phi], 'int'], pat_high_m: [mName(phi), 'str'],
+    pat_winter: [pct(patM[11] + patM[0] + patM[1] + patM[2], d3.sum(patM)), 'pct0'],
     inc25: [inc25, 'int'], pat25: [pat25, 'int'], dth25: [A(2025, 'deaths'), 'int'], pat24: [A(2024, 'patients'), 'int'],
     dth24: [A(2024, 'deaths'), 'int'],
     d_inc: [pct(inc25 - A(2024, 'incidents'), A(2024, 'incidents')), 'signed'],

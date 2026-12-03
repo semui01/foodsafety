@@ -61,6 +61,12 @@ export const LABELS = {
   },
 };
 
+// Short names for narrow screens
+export const SHORT = {
+  en: { perfringens: 'C. perfringens', vibrio: 'V. parahaem.', ehec: 'EHEC', staph: 'S. aureus', plant_toxin: 'Plant toxins', animal_toxin: 'Animal toxins' },
+  ja: {},
+};
+
 export const SIZE_LABEL = (band, lang) => (lang === 'ja'
   ? (band === '1001+' ? '1,001人以上' : band.replace('–', '〜') + '人')
   : (band === '1001+' ? '1,001 or more' : band));
@@ -152,12 +158,15 @@ export const T = {
       note: '',
     },
     s4: {
-      h: 'Norovirus peaks in winter, Campylobacter in the warm months, Anisakis all year round',
-      p: ['Averaged over 2016–2025, December to March accounted for {nor_winter} of norovirus incidents, while April to October accounted for {cam_warm} of Campylobacter incidents. Plant toxins peak in April and October, the seasons for foraging wild greens and mushrooms.'],
-      card: 'Incidents per month by cause',
+      h: 'Food poisoning happens all year, but winter brings the most patients',
+      p: [
+        'Across all causes, incidents are spread fairly evenly through the year, from {inc_low} a month on average in {inc_low_m} to {inc_high} in {inc_high_m}. Patients are far more seasonal: {pat_winter} fall ill between December and March, and {pat_high_m} has the most, {pat_high} a month on average, because winter norovirus outbreaks are large.',
+        'By cause, December to March accounted for {nor_winter} of norovirus incidents in 2016–2025, while April to October accounted for {cam_warm} of Campylobacter incidents. Anisakis is reported all year. Plant toxins peak in April and October, the seasons for foraging wild greens and mushrooms.',
+      ],
+      card: 'Food poisoning per month by cause',
       modes: ['Average 2016–2025', '2025'],
-      note: 'Each cell shows the number of incidents with onset in that month. Shading is relative to the largest cell in the chart.',
-      value: 'Incidents',
+      allCauses: 'All causes',
+      note: 'By month of onset. The All causes row includes causes not listed below and is shaded on its own scale; the other rows share one scale. A single large outbreak can pull a monthly average up, as in February 2025.',
     },
     s5: {
       h: 'Restaurants account for most incidents; caterers\' outbreaks are the largest',
@@ -300,12 +309,15 @@ export const T = {
       note: '',
     },
     s4: {
-      h: 'ノロウイルスは冬、カンピロバクターは暖かい季節、アニサキスは通年',
-      p: ['2016〜2025年の平均で、ノロウイルスの事件の{nor_winter}が12〜3月に、カンピロバクターの事件の{cam_warm}が4〜10月に発生しています。植物性自然毒は山菜ときのこの季節にあたる4月と10月に多くなります。'],
-      card: '病因物質別・月別の事件数',
+      h: '食中毒は一年中起きるが、患者が最も多いのは冬',
+      p: [
+        'すべての病因物質の合計では、事件数は年間を通して比較的均等で、月平均で最も少ない{inc_low_m}の{inc_low}件から、最も多い{inc_high_m}の{inc_high}件までです。一方、患者数は季節による差が大きく、{pat_winter}が12〜3月に発病し、月平均では{pat_high_m}が最多の{pat_high}人です。冬のノロウイルスの事件は規模が大きいためです。',
+        '病因物質別では、2016〜2025年のノロウイルスの事件の{nor_winter}が12〜3月に、カンピロバクターの事件の{cam_warm}が4〜10月に発生しています。アニサキスは通年で報告されます。植物性自然毒は山菜ときのこの季節にあたる4月と10月に多くなります。',
+      ],
+      card: '病因物質別・月別の食中毒',
       modes: ['2016〜2025年平均', '2025年'],
-      note: '各セルは発病月の事件数。色の濃さは図中の最大値に対する相対値。',
-      value: '事件数',
+      allCauses: '総数',
+      note: '発病月別。「総数」はすべての病因物質の合計で、下に挙げていない病因物質も含み、色の濃さはこの行だけの最大値に対する相対値（他の行は共通の目盛り）。2025年2月のように、1件の大規模事件で月平均が大きく上がることがあります。',
     },
     s5: {
       h: '事件の多くは飲食店、最も規模が大きいのは仕出屋',
