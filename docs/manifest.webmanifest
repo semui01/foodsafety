@@ -1,0 +1,16 @@
+{
+  "name": "日本の食中毒統計 — Food Poisoning in Japan",
+  "short_name": "食中毒統計",
+  "description": "厚生労働省の食中毒統計（1981〜2025年、2026年速報）。Food poisoning in Japan from MHLW statistics, 1981–2025, with 2026 preliminary data.",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#237a57",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
